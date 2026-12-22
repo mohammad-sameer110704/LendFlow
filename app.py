@@ -29,6 +29,9 @@ def dbtest():
     db.close()
     return "Connected! Tables: " + ", ".join(tables)
 
+
+# ---------- Borrowers ----------
+
 @app.route("/borrowers")
 def borrowers():
     db = get_db()

@@ -10,8 +10,12 @@
     <nav>
         <span class="logo">LendFlow</span>
         <a href="/">Dashboard</a>
+        <a href="/borrowers">Borrowers</a>
     </nav>
     <main>
+        {% with messages = get_flashed_messages() %}
+            {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
