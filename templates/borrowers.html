@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Borrowers{% endblock %}
+{% block content %}
+<h1>Borrowers</h1>
+
+<form method="POST" action="/borrowers/add" class="card">
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="text" name="phone" placeholder="Phone">
+    <input type="email" name="email" placeholder="Email">
+    <button type="submit">Add Borrower</button>
+</form>
+
+<table>
+    <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Action</th></tr>
+    {% for b in borrowers %}
+    <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.name }}</td>
+        <td>{{ b.phone }}</td>
+        <td>{{ b.email }}</td>
+        <td>
+            <form method="POST" action="/borrowers/delete/{{ b.id }}"
+                  onsubmit="return confirmDelete()">
+                <button type="submit" class="danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No borrowers yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
