@@ -16,3 +16,4 @@ th { background: #eaeff4; }
 .badge.active { background: #e67e22; }
 .badge.closed { background: #2e7d32; }
 .actions { display: flex; gap: 6px; }
+table { font-size: 14px; }
