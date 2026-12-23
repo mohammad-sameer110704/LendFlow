@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+
+{% if borrowers %}
+<form method="POST" action="/loans/add" class="card">
+    <select name="borrower_id" required>
+        <option value="">Select borrower</option>
+        {% for b in borrowers %}
+        <option value="{{ b.id }}">{{ b.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount" required>
+    <input type="number" name="interest_rate" step="0.01" min="0" placeholder="Interest % per year">
+    <label>Start <input type="date" name="start_date" required></label>
+    <label>Due <input type="date" name="due_date" required></label>
+    <input type="text" name="notes" placeholder="Notes (optional)">
+    <button type="submit">Add Loan</button>
+</form>
+{% else %}
+<p>Add a borrower first on the <a href="/borrowers">Borrowers</a> page.</p>
+{% endif %}
+
+<table>
+    <tr>
+        <th>ID</th><th>Borrower</th><th>Amount</th><th>Interest %</th>
+        <th>Start</th><th>Due</th><th>Status</th><th>Action</th>
+    </tr>
+    {% for l in loans %}
+    <tr>
+        <td>{{ l.id }}</td>
+        <td>{{ l.borrower_name }}</td>
+        <td>{{ l.amount }}</td>
+        <td>{{ l.interest_rate }}</td>
+        <td>{{ l.start_date }}</td>
+        <td>{{ l.due_date }}</td>
+        <td><span class="badge {{ l.status }}">{{ l.status }}</span></td>
+        <td class="actions">
+            {% if l.status == 'active' %}
+            <form method="POST" action="/loans/close/{{ l.id }}">
+                <button type="submit">Close</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="/loans/delete/{{ l.id }}" onsubmit="return confirmDelete()">
+                <button type="submit" class="danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No loans yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
