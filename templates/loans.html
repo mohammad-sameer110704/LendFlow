@@ -25,7 +25,7 @@
 <table>
     <tr>
         <th>ID</th><th>Borrower</th><th>Amount</th><th>Interest %</th>
-        <th>Start</th><th>Due</th><th>Status</th><th>Action</th>
+        <th>Start</th><th>Due</th><th>Return Amount</th><th>Status</th><th>Action</th>
     </tr>
     {% for l in loans %}
     <tr>
@@ -35,6 +35,7 @@
         <td>{{ l.interest_rate }}</td>
         <td>{{ l.start_date }}</td>
         <td>{{ l.due_date }}</td>
+        <td><strong>{{ l.return_amount }}</strong></td>
         <td><span class="badge {{ l.status }}">{{ l.status }}</span></td>
         <td class="actions">
             {% if l.status == 'active' %}
@@ -48,7 +49,7 @@
         </td>
     </tr>
     {% else %}
-    <tr><td colspan="8">No loans yet.</td></tr>
+    <tr><td colspan="9">No loans yet.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}
