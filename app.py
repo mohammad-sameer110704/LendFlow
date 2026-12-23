@@ -72,6 +72,71 @@ def delete_borrower(id):
     flash("Borrower deleted.")
     return redirect("/borrowers")
 
+@app.route("/loans")
+def loans():
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, name FROM borrowers ORDER BY name")
+    borrowers = cur.fetchall()
+    cur.execute(
+        "SELECT loans.*, borrowers.name AS borrower_name "
+        "FROM loans JOIN borrowers ON loans.borrower_id = borrowers.id "
+        "ORDER BY loans.id DESC"
+    )
+    rows = cur.fetchall()
+    db.close()
+    return render_template("loans.html", loans=rows, borrowers=borrowers)
+
+
+@app.route("/loans/add", methods=["POST"])
+def add_loan():
+    borrower_id = request.form["borrower_id"]
+    amount = float(request.form["amount"])
+    rate = float(request.form["interest_rate"] or 0)
+    start_date = request.form["start_date"]
+    due_date = request.form["due_date"]
+    notes = request.form["notes"].strip()
+
+    if amount <= 0:
+        flash("Amount must be more than 0.")
+        return redirect("/loans")
+    if due_date < start_date:
+        flash("Due date cannot be before the start date.")
+        return redirect("/loans")
+
+    db = get_db()
+    cur = db.cursor()
+    cur.execute(
+        "INSERT INTO loans (borrower_id, amount, interest_rate, start_date, due_date, notes) "
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        (borrower_id, amount, rate, start_date, due_date, notes),
+    )
+    db.commit()
+    db.close()
+    flash("Loan added.")
+    return redirect("/loans")
+
+
+@app.route("/loans/close/<int:id>", methods=["POST"])
+def close_loan(id):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("UPDATE loans SET status = 'closed' WHERE id = %s", (id,))
+    db.commit()
+    db.close()
+    flash("Loan marked as closed.")
+    return redirect("/loans")
+
+
+@app.route("/loans/delete/<int:id>", methods=["POST"])
+def delete_loan(id):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("DELETE FROM loans WHERE id = %s", (id,))
+    db.commit()
+    db.close()
+    flash("Loan deleted.")
+    return redirect("/loans")
 
 if __name__ == "__main__":
     app.run(debug=True)
