@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<h1>Payments - Loan #{{ loan.id }} ({{ loan.borrower_name }})</h1>
+<p><a href="/loans">&larr; Back to loans</a></p>
+
+<div class="summary">
+    <div><span>Return Amount</span><strong>{{ loan.return_amount }}</strong></div>
+    <div><span>Paid</span><strong>{{ paid }}</strong></div>
+    <div><span>Balance Left</span><strong>{{ '%.2f'|format(balance) }}</strong></div>
+    <div><span>Status</span><strong>{{ loan.status }}</strong></div>
+</div>
+
+{% if balance > 0 %}
+<form method="POST" action="/loans/{{ loan.id }}/payments/add" class="card">
+    <input type="number" name="amount" step="0.01" min="0.01" placeholder="Payment amount" required>
+    <input type="date" name="payment_date" data-today required>
+    <button type="submit">Add Payment</button>
+</form>
+{% else %}
+<p class="flash">This loan is fully paid.</p>
+{% endif %}
+
+<table>
+    <tr><th>ID</th><th>Date</th><th>Amount</th><th>Action</th></tr>
+    {% for p in payments %}
+    <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.payment_date }}</td>
+        <td>{{ p.amount }}</td>
+        <td>
+            <form method="POST" action="/payments/delete/{{ p.id }}" onsubmit="return confirmDelete()">
+                <button type="submit" class="danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No payments yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
