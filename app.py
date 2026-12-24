@@ -142,5 +142,91 @@ def delete_loan(id):
     flash("Loan deleted.")
     return redirect("/loans")
 
+@app.route("/loans/<int:loan_id>/payments")
+def payments(loan_id):
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute(
+        "SELECT loans.*, borrowers.name AS borrower_name, "
+        "ROUND(loans.amount + loans.amount * loans.interest_rate / 100 "
+        "* DATEDIFF(loans.due_date, loans.start_date) / 30, 2) AS return_amount "
+        "FROM loans JOIN borrowers ON loans.borrower_id = borrowers.id "
+        "WHERE loans.id = %s",
+        (loan_id,),
+    )
+    loan = cur.fetchone()
+    if not loan:
+        db.close()
+        flash("Loan not found.")
+        return redirect("/loans")
+
+    cur.execute(
+        "SELECT * FROM payments WHERE loan_id = %s ORDER BY payment_date DESC, id DESC",
+        (loan_id,),
+    )
+    rows = cur.fetchall()
+    db.close()
+
+    paid = sum(p["amount"] for p in rows)
+    balance = loan["return_amount"] - paid
+    return render_template("payments.html", loan=loan, payments=rows,
+                           paid=paid, balance=balance)
+
+
+@app.route("/loans/<int:loan_id>/payments/add", methods=["POST"])
+def add_payment(loan_id):
+    amount = float(request.form["amount"])
+    payment_date = request.form["payment_date"]
+    if amount <= 0:
+        flash("Payment must be more than 0.")
+        return redirect(f"/loans/{loan_id}/payments")
+
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute(
+        "INSERT INTO payments (loan_id, amount, payment_date) VALUES (%s, %s, %s)",
+        (loan_id, amount, payment_date),
+    )
+
+    # close the loan automatically when it is fully paid
+    cur.execute(
+        "SELECT ROUND(amount + amount * interest_rate / 100 "
+        "* DATEDIFF(due_date, start_date) / 30, 2) AS return_amount "
+        "FROM loans WHERE id = %s",
+        (loan_id,),
+    )
+    return_amount = cur.fetchone()["return_amount"]
+    cur.execute(
+        "SELECT COALESCE(SUM(amount), 0) AS paid FROM payments WHERE loan_id = %s",
+        (loan_id,),
+    )
+    paid = cur.fetchone()["paid"]
+    if paid >= return_amount:
+        cur.execute("UPDATE loans SET status = 'closed' WHERE id = %s", (loan_id,))
+        flash("Payment added. Loan fully paid and closed.")
+    else:
+        flash("Payment added.")
+
+    db.commit()
+    db.close()
+    return redirect(f"/loans/{loan_id}/payments")
+
+
+@app.route("/payments/delete/<int:id>", methods=["POST"])
+def delete_payment(id):
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute("SELECT loan_id FROM payments WHERE id = %s", (id,))
+    row = cur.fetchone()
+    if not row:
+        db.close()
+        return redirect("/loans")
+    loan_id = row["loan_id"]
+    cur.execute("DELETE FROM payments WHERE id = %s", (id,))
+    db.commit()
+    db.close()
+    flash("Payment deleted.")
+    return redirect(f"/loans/{loan_id}/payments")
+
 if __name__ == "__main__":
     app.run(debug=True)
