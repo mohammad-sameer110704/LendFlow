@@ -81,7 +81,9 @@ def loans():
     cur.execute(
         "SELECT loans.*, borrowers.name AS borrower_name, "
         "ROUND(loans.amount + loans.amount * loans.interest_rate / 100 "
-        "* DATEDIFF(loans.due_date, loans.start_date) / 30, 2) AS return_amount "
+        "* DATEDIFF(loans.due_date, loans.start_date) / 30, 2) AS return_amount, "
+        "(SELECT COALESCE(SUM(amount), 0) FROM payments "
+        " WHERE payments.loan_id = loans.id) AS paid "
         "FROM loans JOIN borrowers ON loans.borrower_id = borrowers.id "
         "ORDER BY loans.id DESC"
     )
