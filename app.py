@@ -18,7 +18,46 @@ def get_db():
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+
+    cur.execute("SELECT COUNT(*) AS c FROM borrowers")
+    borrower_count = cur.fetchone()["c"]
+
+    cur.execute(
+        "SELECT loans.id, loans.amount, loans.status, loans.due_date, "
+        "borrowers.name AS borrower_name, "
+        "ROUND(loans.amount + loans.amount * loans.interest_rate / 100 "
+        "* DATEDIFF(loans.due_date, loans.start_date) / 30, 2) AS return_amount, "
+        "(SELECT COALESCE(SUM(amount), 0) FROM payments "
+        " WHERE payments.loan_id = loans.id) AS paid "
+        "FROM loans JOIN borrowers ON loans.borrower_id = borrowers.id"
+    )
+    loan_rows = cur.fetchall()
+    db.close()
+
+    total_lent = sum(l["amount"] for l in loan_rows)
+    total_paid = sum(l["paid"] for l in loan_rows)
+    active_loans = [l for l in loan_rows if l["status"] == "active"]
+    outstanding = sum(l["return_amount"] - l["paid"] for l in active_loans)
+
+    overdue = []
+    for l in active_loans:
+        balance = l["return_amount"] - l["paid"]
+        if l["due_date"] < date.today() and balance > 0:
+            l["balance"] = balance
+            l["days_late"] = (date.today() - l["due_date"]).days
+            overdue.append(l)
+
+    return render_template(
+        "index.html",
+        borrower_count=borrower_count,
+        active_count=len(active_loans),
+        total_lent=total_lent,
+        total_paid=total_paid,
+        outstanding=outstanding,
+        overdue=overdue,
+    )
 
 
 @app.route("/dbtest")
