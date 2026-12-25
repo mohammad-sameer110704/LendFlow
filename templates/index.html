@@ -1,6 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Welcome to LendFlow</h1>
-<p>A simple loan tracking application.</p>
+<h1>Dashboard</h1>
+
+<div class="summary">
+    <div><span>Borrowers</span><strong>{{ borrower_count }}</strong></div>
+    <div><span>Active Loans</span><strong>{{ active_count }}</strong></div>
+    <div><span>Total Lent</span><strong>{{ '%.2f'|format(total_lent) }}</strong></div>
+    <div><span>Total Paid Back</span><strong>{{ '%.2f'|format(total_paid) }}</strong></div>
+    <div><span>Still To Collect</span><strong>{{ '%.2f'|format(outstanding) }}</strong></div>
+</div>
+
+<h2>Overdue Loans</h2>
+<table>
+    <tr>
+        <th>Loan</th><th>Borrower</th><th>Due Date</th>
+        <th>Days Late</th><th>Balance</th><th>Action</th>
+    </tr>
+    {% for l in overdue %}
+    <tr>
+        <td>#{{ l.id }}</td>
+        <td>{{ l.borrower_name }}</td>
+        <td>{{ l.due_date }}</td>
+        <td class="red">{{ l.days_late }}</td>
+        <td><strong>{{ '%.2f'|format(l.balance) }}</strong></td>
+        <td><a class="btn" href="/loans/{{ l.id }}/payments">Add Payment</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No overdue loans.</td></tr>
+    {% endfor %}
+</table>
 {% endblock %}
