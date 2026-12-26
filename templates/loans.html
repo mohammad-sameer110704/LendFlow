@@ -22,6 +22,17 @@
 <p>Add a borrower first on the <a href="/borrowers">Borrowers</a> page.</p>
 {% endif %}
 
+<form method="GET" action="/loans" class="card">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search borrower name">
+    <select name="status">
+        <option value="">All status</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+        <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+    </select>
+    <button type="submit">Search</button>
+    <a class="btn" href="/loans">Clear</a>
+</form>
+
 <table>
     <tr>
         <th>ID</th><th>Borrower</th><th>Amount</th><th>Interest % / month</th>
@@ -46,6 +57,10 @@
             <form method="POST" action="/loans/close/{{ l.id }}">
                 <button type="submit">Close</button>
             </form>
+            {% else %}
+            <form method="POST" action="/loans/reopen/{{ l.id }}">
+                <button type="submit">Reopen</button>
+            </form>
             {% endif %}
             <form method="POST" action="/loans/delete/{{ l.id }}" onsubmit="return confirmDelete()">
                 <button type="submit" class="danger">Delete</button>
@@ -53,7 +68,7 @@
         </td>
     </tr>
     {% else %}
-    <tr><td colspan="11">No loans yet.</td></tr>
+    <tr><td colspan="11">No loans found.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}
