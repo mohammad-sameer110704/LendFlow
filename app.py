@@ -114,22 +114,34 @@ def delete_borrower(id):
 
 @app.route("/loans")
 def loans():
+    q = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
+
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("SELECT id, name FROM borrowers ORDER BY name")
     borrowers = cur.fetchall()
-    cur.execute(
+
+    sql = (
         "SELECT loans.*, borrowers.name AS borrower_name, "
         "ROUND(loans.amount + loans.amount * loans.interest_rate / 100 "
         "* DATEDIFF(loans.due_date, loans.start_date) / 30, 2) AS return_amount, "
         "(SELECT COALESCE(SUM(amount), 0) FROM payments "
         " WHERE payments.loan_id = loans.id) AS paid "
         "FROM loans JOIN borrowers ON loans.borrower_id = borrowers.id "
-        "ORDER BY loans.id DESC"
+        "WHERE borrowers.name LIKE %s"
     )
+    params = ["%" + q + "%"]
+    if status in ("active", "closed"):
+        sql += " AND loans.status = %s"
+        params.append(status)
+    sql += " ORDER BY loans.id DESC"
+
+    cur.execute(sql, params)
     rows = cur.fetchall()
     db.close()
-    return render_template("loans.html", loans=rows, borrowers=borrowers)
+    return render_template("loans.html", loans=rows, borrowers=borrowers,
+                           q=q, status=status)
 
 
 @app.route("/loans/add", methods=["POST"])
