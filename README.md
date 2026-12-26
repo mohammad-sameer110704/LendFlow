@@ -1,78 +1,98 @@
-# Loan Tracker
+# LendFlow
 
-A simple web application to track loans you have given, the interest on them, and the payments received. Built with Flask and SQLite.
+LendFlow is a simple loan tracking web application. Use it to record the money you lend, track repayments, and see who still owes you and who is overdue.
 
-> This is a loan tracking application, not an expense tracker.
+> LendFlow is a **loan tracker**, not an expense tracker.
 
 ## Features
 
-- Add and manage borrowers
-- Create loans with amount, interest rate, start date and due date
-- Record payments against each loan
-- See remaining balance for every loan
-- Loans close automatically when fully paid
-- Dashboard with total lent, total received and overdue loans
+- Add, list and delete borrowers
+- Give loans with amount, monthly interest rate, start date and due date
+- Automatic **return amount** (principal + interest)
+- Record payments and see the **balance left** on each loan
+- Loans close automatically when fully paid (and can be reopened)
+- Dashboard with total lent, total paid back, amount still to collect and overdue loans
+- Search loans by borrower name and filter by status
 
 ## Tech Stack
 
-- Python 3
-- Flask
-- SQL
-- HTML, CSS (Jinja2 templates)
+- Python 3 and Flask
+- MySQL
+- HTML, CSS and a little JavaScript
 
 ## Project Structure
 
 ```
-loan-tracker/
-├── run.py          # routes and database logic
-├── config.py       # app settings
-├── static/         # CSS
-└── templates/      # HTML pages
+lendflow/
+├── run.py            # Flask app: all routes
+├── config.py         # database settings
+├── schema.sql        # database and tables
+├── requirements.txt
+├── static/
+│   ├── css/style.css
+│   └── js/main.js
+└── templates/
+    ├── base.html
+    ├── index.html        # dashboard
+    ├── borrowers.html
+    ├── loans.html
+    ├── payments.html
+    └── error.html
 ```
 
 ## Database
 
-| Table | Description |
-|---|---|
-| borrowers | name, phone, address |
-| loans | borrower, principal, interest rate, total payable, dates, status |
-| payments | loan, amount, date, note |
+Three tables, created by `schema.sql`:
 
-Interest is calculated as simple interest:
-`total payable = principal + (principal × rate × years / 100)`
+| Table | Purpose |
+|-------|---------|
+| `borrowers` | people who borrow money (name, phone, email) |
+| `loans` | each loan (borrower, amount, monthly interest %, start and due date, status) |
+| `payments` | each repayment made against a loan |
 
-## Getting Started
+## Setup
 
 1. Clone the repository
    ```
-   git clone https://github.com/your-username/loan-tracker.git
-   cd loan-tracker
+   git clone https://github.com/your-username/lendflow.git
+   cd lendflow
    ```
-2. Install Flask
+2. Install the requirements
    ```
-   pip install flask
+   pip install -r requirements.txt
    ```
-3. Run the app
+3. Create the database and tables
+   ```
+   mysql -u root -p < schema.sql
+   ```
+4. Set your MySQL password, either with an environment variable
+   ```
+   export DB_PASSWORD=your_password        # Windows cmd: set DB_PASSWORD=your_password
+   ```
+   or by editing the default in `config.py` (do not commit your real password).
+5. Run the app
    ```
    python run.py
    ```
-4. Open http://127.0.0.1:5000 in your browser
+6. Open http://127.0.0.1:5000 in your browser.
 
-The database file `loan.db` is created automatically on first run.
+## How the return amount is calculated
 
-## Usage
+Simple interest at a monthly rate:
 
-1. Add a borrower
-2. Create a loan for that borrower
-3. Open the loan to record payments
-4. Check the dashboard for totals and overdue loans
+```
+return amount = amount + (amount x interest% / 100 x months)
+months = days between start date and due date / 30
+```
+
+Example: 5,000 at 2% per month for 90 days gives 5,000 + 300 = 5,300.
 
 ## Future Improvements
 
-- Login system
+- User login
 - Export loans to CSV
-- Payment reminders
-- Compound interest option
+- Email or SMS reminders for due dates
+- Charts on the dashboard
 
 ## License
 
