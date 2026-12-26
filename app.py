@@ -280,5 +280,28 @@ def delete_payment(id):
     flash("Payment deleted.")
     return redirect(f"/loans/{loan_id}/payments")
 
+@app.route("/loans/reopen/<int:id>", methods=["POST"])
+def reopen_loan(id):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("UPDATE loans SET status = 'active' WHERE id = %s", (id,))
+    db.commit()
+    db.close()
+    flash("Loan reopened.")
+    return redirect("/loans")
+
+
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("error.html", message="Page not found."), 404
+
+
+@app.errorhandler(mysql.connector.Error)
+def database_error(e):
+    return render_template(
+        "error.html",
+        message="Database error. Check that MySQL is running and config.py is correct.",
+    ), 500
+
 if __name__ == "__main__":
     app.run(debug=True)
