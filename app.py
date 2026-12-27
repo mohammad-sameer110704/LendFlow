@@ -73,8 +73,8 @@ def dbtest():
 def signup():
     pass
 
-@app.route("/signup")
-def signup():
+@app.route("/login")
+def login():
     pass
 
 # ---------- Borrowers ----------
