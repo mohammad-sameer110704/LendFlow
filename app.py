@@ -69,7 +69,7 @@ def dbtest():
     db.close()
     return "Connected! Tables: " + ", ".join(tables)
 
-
+@app.route("/dbtest")
 # ---------- Borrowers ----------
 
 @app.route("/borrowers")
