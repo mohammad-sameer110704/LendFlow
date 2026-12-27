@@ -72,6 +72,11 @@ def dbtest():
 @app.route("/signup")
 def signup():
     pass
+
+@app.route("/signup")
+def signup():
+    pass
+
 # ---------- Borrowers ----------
 
 @app.route("/borrowers")
